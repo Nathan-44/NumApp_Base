@@ -62,3 +62,39 @@ macro_rules! sim_use {
         use $crate_name;
     };
 }
+
+macro_rules! use_extern_data {
+    () => {
+        // Definition des signes
+        /* En C:
+        extern const char* eadk_external_data;
+        extern size_t eadk_external_data_size;
+        */
+        #[cfg(all(target_os = "none", feature = "epsilon"))]
+        unsafe extern "C" {
+            static eadk_external_data: *const u8;
+            static eadk_external_data_size: usize;
+        }
+
+        // Fichier fourni au téléversement, ou None s'il est absent/vide.
+        #[cfg(all(target_os = "none", feature = "epsilon"))]
+        pub fn external_data() -> Option<&'static [u8]> {
+            unsafe {
+                let ptr = core::ptr::read_volatile(&raw const eadk_external_data);
+                let len = core::ptr::read_volatile(&raw const eadk_external_data_size);
+                if ptr.is_null() || len == 0 {
+                    None
+                } else {
+                    Some(core::slice::from_raw_parts(ptr, len))
+                }
+            }
+        }
+
+        // Simulateur / Upsilon : pas de données externes, on ne bloque pas.
+        #[cfg(not(all(target_os = "none", feature = "epsilon")))]
+        pub fn external_data() -> Option<&'static [u8]> {
+            Some(&[])
+        }
+    };
+}
+

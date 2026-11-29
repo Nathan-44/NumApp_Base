@@ -6,6 +6,8 @@ use std::ffi::CString;
 
 use core::ffi::c_char;
 
+pub const SCREEN_WIDTH: u16 = 320;
+pub const SCREEN_HEIGHT: u16 = 240;
 pub const SCREEN_RECT: ScreenRect = ScreenRect {
     x: 0,
     y: 0,
@@ -50,6 +52,14 @@ impl Color565 {
         let b = self.value & 0x1F;
 
         (r, g, b)
+    }
+
+    /// Create a new Color565 object from a u16 formated as a RGB 565 value.
+    #[inline]
+    pub const fn from_u16(c: u16) -> Self {
+        Color565 {
+            value: c,
+        }
     }
 }
 

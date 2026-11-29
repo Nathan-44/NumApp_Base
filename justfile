@@ -14,7 +14,7 @@ build-upsilon:
     cargo build --release --bin {{app_name}} --target=thumbv7em-none-eabihf --features "upsilon" --no-default-features
 
 send-epsilon: build-epsilon
-    npm exec --yes -- nwlink@0.0.19 install-nwa ./target/thumbv7em-none-eabihf/release/{{app_name}}
+    npm exec --yes -- nwlink@1.0.0 install-nwa ./target/thumbv7em-none-eabihf/release/{{app_name}}
 
 send-upsilon:
     just build-upsilon

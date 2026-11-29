@@ -1,4 +1,10 @@
-# NumworksAppsRust: One codebase, every firmwares
+# Fork of [yannis300307's Template](https://github.com/yannis300307/NumworksAppsRust/)
+
+## Add :
+ - image.rs (but not very useful because it's a custom format)
+ - external data 
+
+# Original README : NumworksAppsRust: One codebase, every firmwares
 
 This project is a modern template to develop Rust apps on the Numworks calculator. It has built-in support for Epsilon NWA apps, Upsilon-external apps and the Epsilon simulator. The codebase for the 3 targets is exactly the same and all the conditional compilation is done in the NADK api.
 
