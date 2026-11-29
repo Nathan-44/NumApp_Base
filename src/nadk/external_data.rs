@@ -13,8 +13,11 @@ unsafe extern "C" {
 #[cfg(all(target_os = "none", feature = "epsilon"))]
 pub fn get_external_data() -> Option<&'static [u8]> {
     unsafe {
+        // On récupère la position des données et le nombre d'octet de données externe
         let ptr = core::ptr::read_volatile(&raw const eadk_external_data);
         let len = core::ptr::read_volatile(&raw const eadk_external_data_size);
+
+        // On les renvoies si elles existent, None sinon
         if ptr.is_null() || len == 0 {
             None
         } else {
