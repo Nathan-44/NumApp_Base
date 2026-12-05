@@ -80,8 +80,8 @@ pub struct ScreenRect {
 
 impl ScreenRect {
     pub fn new(x: u16, y: u16, width: u16, height: u16) -> Self {
-        if x + width > SCREEN_WIDTH || y + height > SCREEN_HEIGHT {
-            panic!("The rect's coordinates exceed the screen boundaries")
+        if x + width > SCREEN_WIDTH || y + height > SCREEN_HEIGHT{
+            panic!("The rect's coordinates exceed the screen boundaries : x: {x}, y: {y}, width: {width}, height: {height}")
         }
         ScreenRect {
             x,

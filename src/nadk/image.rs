@@ -11,6 +11,7 @@ pub enum NumImageFormat {
     Simple = 0,
     Simple2 = 1,
     SimpleWithoutAlpha = 2,
+    PrototypeRow = 3,
 }
 
 /// Struct who manage images
@@ -42,6 +43,7 @@ impl Image <'_>{
             0 => NumImageFormat::Simple,
             1 => NumImageFormat::Simple2,
             2 => NumImageFormat::SimpleWithoutAlpha,
+            3 => NumImageFormat::PrototypeRow,
             _ => panic!("Unsupported format"),
         };
 
@@ -59,6 +61,7 @@ impl Image <'_>{
             NumImageFormat::Simple => self.draw_simple(point),
             NumImageFormat::Simple2 => self.draw_simple2(point),
             NumImageFormat::SimpleWithoutAlpha => self.draw_simple_noalpha(point),
+            NumImageFormat::PrototypeRow => self.draw_prototype_row(point),
         }
     }
 
@@ -70,14 +73,17 @@ impl Image <'_>{
         // Define iterator
         let iterator = self.data[self.offset..].chunks_exact(3);
 
+        let mut color: u16;
+        let mut pixel: ScreenRect;
+
         for pix in iterator {
             // We get color and flag
-            let color = u16::from_le_bytes([pix[0], pix[1]]);
+            color = u16::from_le_bytes([pix[0], pix[1]]);
             let flag = pix[2];
 
             // We draw the pixel
             if flag != 1u8 {
-                let pixel = ScreenRect::new(x, y, 1, 1);
+                pixel = ScreenRect::new(x, y, 1, 1);
 
                 push_rect_uniform(pixel, Color565::from_u16(color));
             }
@@ -101,14 +107,16 @@ impl Image <'_>{
 
         // Define iterator
         let iterator = self.data[self.offset..].chunks_exact(2);
+        let mut color: u16;
+        let mut pixel: ScreenRect;
 
         for pix in iterator {
             // We get color and flag
-            let color = u16::from_le_bytes([pix[0], pix[1]]);
+            color = u16::from_le_bytes([pix[0], pix[1]]);
 
             // We draw the pixel if it's not transparent
             if color != 1u16 {
-                let pixel = ScreenRect::new(x, y, 1, 1);
+                pixel = ScreenRect::new(x, y, 1, 1);
                 push_rect_uniform(pixel, Color565::from_u16(color));
             }
 
@@ -154,6 +162,64 @@ impl Image <'_>{
         };
 
         push_rect(rect, colors.as_slice());
+    }
+
+    fn draw_prototype_row(&self, point: ScreenPoint) {
+        // Define variables for coords
+        let (px, py) = (point.x, point.y);
+
+        // Define iterator
+        let iterator = self.data[self.offset..].chunks_exact(10);
+
+        // Set rect's data
+        let mut color: Color565;
+        let mut x: u16;
+        let mut y: u16;
+        let mut width: u16;
+        let mut height: u16;
+        let mut r: ScreenRect;
+
+        let mut finish = false;
+
+        for rect in iterator {
+            // Get rect's data
+            x = u16::from_le_bytes([rect[0], rect[1]]);
+            y = u16::from_le_bytes([rect[2], rect[3]]);
+            width = u16::from_le_bytes([rect[4], rect[5]]);
+            height = u16::from_le_bytes([rect[6], rect[7]]);
+            color = Color565::from_u16(u16::from_le_bytes([rect[8], rect[9]]));
+
+            // Set the correct coordinates depending of the point
+            x += px;
+            y += py;
+
+            // Check if the rectangle isn't out of screen
+            if x >= display::SCREEN_WIDTH || y >= display::SCREEN_HEIGHT {
+                break
+            }
+
+            if x + width > display::SCREEN_WIDTH {
+                width = display::SCREEN_WIDTH - x;
+            }
+            if y + height > display::SCREEN_HEIGHT {
+                height = display::SCREEN_HEIGHT - y;
+                finish = true;
+            }
+
+            // Create and draw the rectangle
+            r = ScreenRect { 
+                x: x, 
+                y: y, 
+                width: width, 
+                height: height 
+            };
+
+            push_rect_uniform(r, color);
+
+            if finish {
+                break;
+            }
+        }
     }
 
 }
