@@ -1,8 +1,13 @@
 # Fork of [yannis300307's Template](https://github.com/yannis300307/NumworksAppsRust/)
 
-## Add :
- - image.rs (but not very useful because it's a custom format)
- - external data 
+## Additions
+- `image.rs`
+- External data support
+
+### Images
+- Use [Image4numworks](https://github.com/Nathan-44/Image4numworks) to convert images.
+- Use `include_bytes!()` to embed them into the external app.
+- If there are too many images or they are too large, some may fail to render.
 
 # Original README : NumworksAppsRust: One codebase, every firmwares
 

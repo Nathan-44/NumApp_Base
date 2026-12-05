@@ -20,8 +20,13 @@ pub const COLOR_RED: Color565 = Color565::from_rgb888(255, 0, 0);
 pub const COLOR_GREEN: Color565 = Color565::from_rgb888(0, 255, 0);
 pub const COLOR_BLUE: Color565 = Color565::from_rgb888(0, 0, 255);
 
+pub const ORIGIN: ScreenPoint = ScreenPoint {
+    x: 0,
+    y: 0
+};
+
 /// The color format of the screen. Encoded with 16 bits (or 2 bytes). 5 bits are used for red, 6 for green and 5 for blue.
-#[repr(C)]
+#[repr(transparent)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Color565 {
     pub value: u16,
@@ -75,6 +80,9 @@ pub struct ScreenRect {
 
 impl ScreenRect {
     pub fn new(x: u16, y: u16, width: u16, height: u16) -> Self {
+        if x + width > SCREEN_WIDTH || y + height > SCREEN_HEIGHT {
+            panic!("The rect's coordinates exceed the screen boundaries")
+        }
         ScreenRect {
             x,
             y,
@@ -94,6 +102,9 @@ pub struct ScreenPoint {
 
 impl ScreenPoint {
     pub fn new(x: u16, y: u16) -> Self {
+        if x > SCREEN_WIDTH || y > SCREEN_HEIGHT{
+            panic!("The point's coordinates exceed the screen boundaries")
+        }
         ScreenPoint { x, y }
     }
 }
