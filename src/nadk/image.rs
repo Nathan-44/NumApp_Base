@@ -12,6 +12,7 @@ pub enum NumImageFormat {
     Simple2 = 1,
     SimpleWithoutAlpha = 2,
     PrototypeRow = 3,
+    CompressedRow = 4,
 }
 
 /// Struct who manage images
@@ -44,6 +45,7 @@ impl Image <'_>{
             1 => NumImageFormat::Simple2,
             2 => NumImageFormat::SimpleWithoutAlpha,
             3 => NumImageFormat::PrototypeRow,
+            4 => NumImageFormat::CompressedRow,
             _ => panic!("Unsupported format"),
         };
 
@@ -62,6 +64,7 @@ impl Image <'_>{
             NumImageFormat::Simple2 => self.draw_simple2(point),
             NumImageFormat::SimpleWithoutAlpha => self.draw_simple_noalpha(point),
             NumImageFormat::PrototypeRow => self.draw_prototype_row(point),
+            NumImageFormat::CompressedRow => self.draw_compressed_row(point),
         }
     }
 
@@ -188,6 +191,71 @@ impl Image <'_>{
             width = u16::from_le_bytes([rect[4], rect[5]]);
             height = u16::from_le_bytes([rect[6], rect[7]]);
             color = Color565::from_u16(u16::from_le_bytes([rect[8], rect[9]]));
+
+            // Set the correct coordinates depending of the point
+            x += px;
+            y += py;
+
+            // Check if the rectangle isn't out of screen
+            if x >= display::SCREEN_WIDTH || y >= display::SCREEN_HEIGHT {
+                break
+            }
+
+            if x + width > display::SCREEN_WIDTH {
+                width = display::SCREEN_WIDTH - x;
+            }
+            if y + height > display::SCREEN_HEIGHT {
+                height = display::SCREEN_HEIGHT - y;
+                finish = true;
+            }
+
+            // Create and draw the rectangle
+            r = ScreenRect { 
+                x: x, 
+                y: y, 
+                width: width, 
+                height: height 
+            };
+
+            push_rect_uniform(r, color);
+
+            if finish {
+                break;
+            }
+        }
+    }
+
+    fn draw_compressed_row(&self, point: ScreenPoint) {
+        // Define variables for coords
+        let (px, py) = (point.x, point.y);
+
+        // Define iterator
+        let iterator = self.data[self.offset..].chunks_exact(7);
+
+        // Set rect's data
+        let mut color: Color565;
+        let mut x: u16;
+        let mut y: u16;
+        let mut width: u16;
+        let mut height: u16;
+        let mut r: ScreenRect;
+
+        let mut x2: u8;
+        let mut width2: u8;
+
+        let mut finish = false;
+
+        for rect in iterator {
+            // Get rect's data
+            y = u16::from_le_bytes([rect[0], 0]);
+            height = u16::from_le_bytes([rect[1], 0]);
+            color = Color565::from_u16(u16::from_le_bytes([rect[5], rect[6]]));
+
+            x2 = rect[4] >> 7;
+            width2 = rect[4] >> 6 & 0b1;
+
+            x = u16::from_le_bytes([rect[2], x2]);
+            width = u16::from_le_bytes([rect[3], width2]);
 
             // Set the correct coordinates depending of the point
             x += px;
