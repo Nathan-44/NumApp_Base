@@ -164,6 +164,58 @@ impl Key {
             }
         }
     }
+
+    /// Match a &str with tge physical key.
+    pub fn get_str(&self) -> &str{
+        match *self {
+            Key::Left => "Left",
+            Key::Right => "Right",
+            Key::Up => "Up",
+            Key::Down => "Down",
+            Key::Ok => "Ok",
+            Key::Back => "Back",
+            Key::Home => "Home",
+            Key::OnOff => "OnOff",
+            Key::Shift => "Shift",
+            Key::Alpha => "Alpha",
+            Key::Xnt => "Xnt",
+            Key::Var => "Var",
+            Key::Toolbox => "Toolbox",
+            Key::Backspace => "Backspace",
+            Key::Exp => "Exp",
+            Key::Ln => "Ln",
+            Key::Log => "Log",
+            Key::Imaginary => "Imaginary",
+            Key::Comman => "Comme",
+            Key::Power => "Power",
+            Key::Sine => "Sine",
+            Key::Cosine => "Cosine",
+            Key::Tangent => "Tangent",
+            Key::Pi => "Pi",
+            Key::Sqrt => "Sqrt",
+            Key::Square => "Square",
+            Key::One => "One",
+            Key::Two => "Two",
+            Key::Three => "Three",
+            Key::Four => "Four",
+            Key::Five => "Five",
+            Key::Six => "Six",
+            Key::Seven => "Seven",
+            Key::Eight => "Eight",
+            Key::Nine => "Nine",
+            Key::LeftParenthesis => "LeftParenthesis",
+            Key::RightParenthesis => "RightParenthesis",
+            Key::Multiplication => "Multiplication",
+            Key::Division => "Division",
+            Key::Plus => "Plus",
+            Key::Minus => "Minus",
+            Key::Dot => "Dot",
+            Key::Zero => "Zero",
+            Key::Ee => "Ee",
+            Key::Ans => "Ans",
+            Key::Exe => "Exe",
+        }
+    }
 }
 
 /// Represent the state of the keyboard when `scan()` is called.
